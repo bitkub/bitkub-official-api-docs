@@ -2,6 +2,7 @@
 
 ## Change Log
 
+* 2026-12-09 Added [GET /api/v4/user/limits](rest-v4.md#get-apiv4userlimits) as the replacement for /api/v3/user/limits. The replaced endpoints above will be deprecated on 2027-02-10.
 * 2026-06-09 Removed deprecated Fiat v3 endpoints: POST /api/v3/fiat/accounts, POST /api/v3/fiat/withdraw, POST /api/v3/fiat/deposit-history, POST /api/v3/fiat/withdraw-history. Please migrate to [Fiat v4 endpoints](rest-v4.md).
 * 2026-05-26 Removed deprecated endpoints `/api/v3/market/wallet` and `/api/v3/market/balances`. Use [GET /api/v4/wallet/balances](rest-v4.md#get-apiv4walletbalances) and [GET /api/v4/wallet/assets](rest-v4.md#get-apiv4walletassets) instead.
 * 2026-04-07 Announce Fiat v4 API and deprecation of Fiat v3 endpoints on 09 June 2026
@@ -58,7 +59,6 @@ All secure endpoints require [authentication](#authentication).
 | User Endpoint                                                             | Method | Trade | Deposit | Withdraw |
 | ------------------------------------------------------------------------- | ------ | ----- | ------- | -------- |
 | [/api/v3/user/trading-credits](#post-apiv3usertrading-credits)            | POST   |       |         |          |
-| [/api/v3/user/limits](#post-apiv3userlimits)                              | POST   |       |         |          |
 | [/api/v3/user/coin-convert-history](#get-apiv3usercoin-convert-history)   | GET    |       |         |          |
 
 | Trading Endpoint                                                     | Method | Trade | Deposit | Withdraw |
@@ -471,71 +471,6 @@ curl --location --request POST 'https://api.bitkub.com/api/v3/user/trading-credi
 
 #### Field Descriptions:
 N/A
-
-<br>
-
----
-
-<br>
-
-### POST /api/v3/user/limits
-
-#### Description:
-Check deposit and withdraw limitations and current usage.
-
-
-#### Required Permission:
-N/A
-
-#### Validation Rules:
-N/A
-#### Example cURL:
-```bash
-curl --location --request POST 'https://api.bitkub.com/api/v3/user/limits' \
---header 'X-BTK-TIMESTAMP: 1699381086593' \
---header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
---header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
-```
-
-#### Response:
-```json
-{
-  "error": 0,
-  "result": {
-    "limits": {
-      "crypto": { "deposit": 0.88971929, "withdraw": 0.88971929 },
-      "fiat": { "deposit": 200000, "withdraw": 200000 }
-    },
-    "usage": {
-      "crypto": {
-        "deposit": 0, "withdraw": 0,
-        "deposit_percentage": 0, "withdraw_percentage": 0,
-        "deposit_thb_equivalent": 0, "withdraw_thb_equivalent": 0
-      },
-      "fiat": { "deposit": 0, "withdraw": 0, "deposit_percentage": 0, "withdraw_percentage": 0 }
-    },
-    "rate": 224790
-  }
-}
-```
-
-#### Field Descriptions:
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| limits | object | Limitations by KYC level |
-| limits.crypto.deposit | number | BTC value equivalent |
-| limits.crypto.withdraw | number | BTC value equivalent |
-| limits.fiat.deposit | number | THB value equivalent |
-| limits.fiat.withdraw | number | THB value equivalent |
-| usage | object | Today's usage |
-| usage.crypto.deposit | number | BTC value equivalent |
-| usage.crypto.withdraw | number | BTC value equivalent |
-| usage.crypto.deposit_thb_equivalent | number | THB value equivalent |
-| usage.crypto.withdraw_thb_equivalent | number | THB value equivalent |
-| usage.fiat.deposit | number | THB value equivalent |
-| usage.fiat.withdraw | number | THB value equivalent |
-| rate | number | Current THB rate used to calculate |
 
 <br>
 
