@@ -1,8 +1,13 @@
 # REST API V4
 
 ## Change Log
-
-* 2026-12-09 Added [GET /api/v4/fiat/bank/accounts](rest-v4.md#get-apiv4fiatbankaccounts) as the replacement for /api/v4/bank/accounts, Added [GET /api/v4/fiat/deposits](rest-v4.md#get-apiv4fiatdeposits) as the replacement for /api/v4/fiat/deposit/history, Added [GET /api/v4/fiat/withdraws](rest-v4.md#get-apiv4fiatwithdraws) as the replacement for /api/v4/fiat/withdraw/history and Added [POST /api/v4/fiat/withdraws](rest-v4.md#post-apiv4fiatwithdraws) as the replacement for /api/v4/fiat/withdraw. The replaced endpoints above will be deprecated on 2027-02-10.
+* 2026-12-09 Added new Fiat V4 endpoints that replace the existing ones: 
+[GET /api/v4/fiat/bank/accounts](rest-v4.md#get-apiv4fiatbankaccounts) (replaces GET /api/v4/fiat/accounts), 
+[GET /api/v4/fiat/deposits](rest-v4.md#get-apiv4fiatdeposits) (replaces GET /api/v4/fiat/deposit/history), 
+[GET /api/v4/fiat/withdraws](rest-v4.md#get-apiv4fiatwithdraws) (replaces GET /api/v4/fiat/withdraw/history), 
+[POST /api/v4/fiat/withdraws](rest-v4.md#post-apiv4fiatwithdraws) (replaces POST /api/v4/fiat/withdraw). 
+Added [GET /api/v4/user/limits](rest-v4.md#get-apiv4userlimits) (replaces POST /api/v3/user/limits). 
+The replaced endpoints will be deprecated on 2027-02-10.
 * 2026-05-06 Added new Wallet endpoints [GET /api/v4/wallet/balances](rest-v4.md#get-apiv4walletbalances) and [GET /api/v4/wallet/assets](rest-v4.md#get-apiv4walletassets)
 * 2026-04-07 Introducing Fiat V4 Endpoints
 * 2025-05-27 Added [GET /api/v4/crypto/compensations](rest-v4.md#get-apiv4cryptocompensations), updated spec for [GET /api/v4/crypto/withdraws](rest-v4.md#get-apiv4cryptowithdraws) and [GET /api/v4/crypto/deposits](rest-v4.md#get-apiv4cryptodeposits)

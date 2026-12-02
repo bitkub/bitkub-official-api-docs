@@ -1,8 +1,7 @@
 # REST API V3
 
 ## Change Log
-
-* 2026-12-09 Added [GET /api/v4/user/limits](rest-v4.md#get-apiv4userlimits) as the replacement for /api/v3/user/limits. The replaced endpoints above will be deprecated on 2027-02-10.
+* 2026-12-09 POST /api/v3/user/limits will be deprecated on 2027-02-10. Please migrate to [GET /api/v4/user/limits](rest-v4.md#get-apiv4userlimits).
 * 2026-06-09 Removed deprecated Fiat v3 endpoints: POST /api/v3/fiat/accounts, POST /api/v3/fiat/withdraw, POST /api/v3/fiat/deposit-history, POST /api/v3/fiat/withdraw-history. Please migrate to [Fiat v4 endpoints](rest-v4.md).
 * 2026-05-26 Removed deprecated endpoints `/api/v3/market/wallet` and `/api/v3/market/balances`. Use [GET /api/v4/wallet/balances](rest-v4.md#get-apiv4walletbalances) and [GET /api/v4/wallet/assets](rest-v4.md#get-apiv4walletassets) instead.
 * 2026-04-07 Announce Fiat v4 API and deprecation of Fiat v3 endpoints on 09 June 2026
