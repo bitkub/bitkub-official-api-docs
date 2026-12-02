@@ -2,6 +2,7 @@
 
 ## Change Log
 
+* 2026-12-09 Updated Fiat V4 endpoints: GET /api/v4/fiat/bank/accounts, GET /api/v4/fiat/deposits, GET /api/v4/fiat/withdraws, POST /api/v4/fiat/withdraws; added GET /api/v4/user/limits. The corresponding v3 endpoints will be deprecated on 2027-02-10
 * 2026-05-06 Added new Wallet endpoints GET /api/v4/wallet/balances and GET /api/v4/wallet/assets
 * 2026-04-07 Introducing Fiat V4 Endpoints
 * 2025-05-27 Added GET /api/v4/crypto/compensations, updated spec for crypto/withdraws and crypto/deposits
