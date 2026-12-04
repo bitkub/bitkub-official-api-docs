@@ -738,17 +738,19 @@ N/A
 | Key | Type | Required | Description |
 | --- | ---- | -------- | ----------- |
 | page | int | false | Page (default = 1, min = 1) |
-| limit | int | false | Limit (default = 100, max = 200) |
-| status | string | false | Deposit status: waiting, pending, complete, rejected, canceled |
+| limit | int | false | Limit (default = 25, max = 100) |
+| status | string | false | Filter by deposit status: waiting, complete, rejected, and canceled |
 | created_start | string | false | Start of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 | created_end | string | false | End of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 
 
 #### Validation Rules:
-N/A
+- `page` and `limit` must be provided together
+- `created_start` and `created_end` must be provided together
+- `created_start` and `created_end` must be RFC 3339 date-times (e.g. 2025-01-11T10:00:00.000Z)
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/deposits?page=1&limit=100&status=complete' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/deposits?page=1&limit=25&status=complete' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
@@ -798,17 +800,19 @@ N/A
 | Key | Type | Required | Description |
 | --- | ---- | -------- | ----------- |
 | page | int | false | Page (default = 1, min = 1) |
-| limit | int | false | Limit (default = 100, max = 200) |
-| status | string | false | Withdrawal status: pending, complete, rejected, canceled |
+| limit | int | false | Limit (default = 25, max = 100) |
+| status | string | false | Filter by withdrawal status: pending, complete, and rejected |
 | created_start | string | false | Start of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 | created_end | string | false | End of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 
 
 #### Validation Rules:
-N/A
+- `page` and `limit` must be provided together
+- `created_start` and `created_end` must be provided together
+- `created_start` and `created_end` must be RFC 3339 date-times (e.g. 2025-01-11T10:00:00.000Z)
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws?page=1&limit=100&status=complete' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws?page=1&limit=25&status=complete' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
@@ -864,7 +868,8 @@ Submit a fiat withdrawal request to an approved bank account.
 
 
 #### Validation Rules:
-N/A
+- `bank_account_no` must be 1-20 characters
+- `amount` must be a finite number greater than 0, with at most 2 decimal places
 #### Example cURL:
 ```bash
 curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws' \
@@ -879,7 +884,7 @@ curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws' \
 ```json
 {
   "code": "0",
-  "message": "success",
+  "message": "Success",
   "data": {
     "txn_id": "THBWDXXXXXXXXXX",
     "bank_account_no": "******7890",
