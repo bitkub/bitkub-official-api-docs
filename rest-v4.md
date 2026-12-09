@@ -1,12 +1,18 @@
 # REST API V4
 
 ## Change Log
-
-* 2026-05-06 Added new Wallet endpoints GET /api/v4/wallet/balances and GET /api/v4/wallet/assets
+* 2026-12-09 Added new Fiat V4 endpoints that replace the existing ones: 
+[GET /api/v4/fiat/bank/accounts](rest-v4.md#get-apiv4fiatbankaccounts) (replaces GET /api/v4/fiat/accounts), 
+[GET /api/v4/fiat/deposits](rest-v4.md#get-apiv4fiatdeposits) (replaces GET /api/v4/fiat/deposit/history), 
+[GET /api/v4/fiat/withdraws](rest-v4.md#get-apiv4fiatwithdraws) (replaces GET /api/v4/fiat/withdraw/history), 
+[POST /api/v4/fiat/withdraws](rest-v4.md#post-apiv4fiatwithdraws) (replaces POST /api/v4/fiat/withdraw). 
+Added [GET /api/v4/user/limits](rest-v4.md#get-apiv4userlimits) (replaces POST /api/v3/user/limits). 
+The replaced endpoints will be deprecated on 2027-02-10.
+* 2026-05-06 Added new Wallet endpoints [GET /api/v4/wallet/balances](rest-v4.md#get-apiv4walletbalances) and [GET /api/v4/wallet/assets](rest-v4.md#get-apiv4walletassets)
 * 2026-04-07 Introducing Fiat V4 Endpoints
-* 2025-05-27 Added GET /api/v4/crypto/compensations, updated spec for crypto/withdraws and crypto/deposits
+* 2025-05-27 Added [GET /api/v4/crypto/compensations](rest-v4.md#get-apiv4cryptocompensations), updated spec for [GET /api/v4/crypto/withdraws](rest-v4.md#get-apiv4cryptowithdraws) and [GET /api/v4/crypto/deposits](rest-v4.md#get-apiv4cryptodeposits)
 * 2025-04-08 Added new error codes: B1016-CW Deposit is frozen, V1015-CW Coin not found
-* 2025-04-03 Added GET /api/v4/crypto/coins
+* 2025-04-03 Added [GET /api/v4/crypto/coins](rest-v4.md#get-apiv4cryptocoins)
 * 2025-02-03 Introducing Crypto V4 Endpoints
 
 # Table of contents
@@ -48,10 +54,14 @@ All secure endpoints require [authentication](#authentication).
 
 | Fiat V4 Endpoints                                              | Method | Deposit | Withdraw | Trade |
 | ----------------------------------------------------------------| ------ | ------- | -------- | ----- |
-| [/api/v4/fiat/accounts](#get-apiv4fiataccounts)                | GET    |         | ✅       |       |
-| [/api/v4/fiat/deposit/history](#get-apiv4fiatdeposithistory)   | GET    |         |          |       |
-| [/api/v4/fiat/withdraw/history](#get-apiv4fiatwithdrawhistory) | GET    |         |          |       |
-| [/api/v4/fiat/withdraw](#post-apiv4fiatwithdraw)               | POST   |         |          |       |
+| [/api/v4/fiat/bank/accounts](#get-apiv4fiatbankaccounts) | GET    |         |          |       |
+| [/api/v4/fiat/deposits](#get-apiv4fiatdeposits)          | GET    |         |          |       |
+| [/api/v4/fiat/withdraws](#get-apiv4fiatwithdraws)        | GET    |         |          |       |
+| [/api/v4/fiat/withdraws](#post-apiv4fiatwithdraws)       | POST   |         | ✅       |       |
+
+| User V4 Endpoints                           | Method |
+| ------------------------------------------- | ------ |
+| [/api/v4/user/limits](#get-apiv4userlimits) | GET    |
 
 ## Authentication
 
@@ -652,13 +662,13 @@ N/A
 
 ### Account Management
 
-### GET /api/v4/fiat/accounts
+### GET /api/v4/fiat/bank/accounts
 
 #### Description:
 List approved bank accounts for the authenticated user.
 
-#### Required Permission: `withdraw`
-
+#### Required Permission:
+N/A
 #### Query Params:
 
 | Key | Type | Required | Description |
@@ -671,7 +681,7 @@ List approved bank accounts for the authenticated user.
 - `page` and `limit` must be provided together
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/accounts?page=1&limit=25' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/bank/accounts?page=1&limit=25' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
@@ -680,17 +690,27 @@ curl --location 'https://api.bitkub.com/api/v4/fiat/accounts?page=1&limit=25' \
 #### Response:
 ```json
 {
-  "code": 0,
-  "message": "success",
-  "data": [
-    {
-      "id": "123456",
-      "bank": "KBANK",
-      "name": "John Doe",
-      "time": 1706745600
-    }
-  ],
-  "pagination": { "page": 1, "limit": 25 }
+  "code": "0",
+  "message": "Success",
+  "data": {
+    "page": 1,
+    "total_page": 1,
+    "total_item": 2,
+    "items": [
+      {
+        "id": "123456",
+        "bank": "Kasikorn Bank",
+        "name": "John Doe",
+        "created_at": "2024-02-01T00:00:00Z"
+      },
+      {
+        "id": "789012",
+        "bank": "Siam Commercial Bank",
+        "name": "John Doe",
+        "created_at": "2024-02-02T00:00:00Z"
+      }
+    ]
+  }
 }
 ```
 
@@ -705,10 +725,10 @@ N/A
 
 ### Transaction History
 
-### GET /api/v4/fiat/deposit/history
+### GET /api/v4/fiat/deposits
 
 #### Description:
-List fiat deposit transaction history. Only deposit records within the last 90 days will be returned.
+List fiat deposit transaction history.
 
 
 #### Required Permission:
@@ -719,13 +739,18 @@ N/A
 | --- | ---- | -------- | ----------- |
 | page | int | false | Page (default = 1, min = 1) |
 | limit | int | false | Limit (default = 25, max = 100) |
+| status | string | false | Filter by deposit status: waiting, complete, rejected, and canceled |
+| created_start | string | false | Start of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
+| created_end | string | false | End of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 
 
 #### Validation Rules:
 - `page` and `limit` must be provided together
+- `created_start` and `created_end` must be provided together
+- `created_start` and `created_end` must be RFC 3339 date-times (e.g. 2025-01-11T10:00:00.000Z)
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/deposit/history?page=1&limit=25' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/deposits?page=1&limit=25&status=complete' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
@@ -734,18 +759,22 @@ curl --location 'https://api.bitkub.com/api/v4/fiat/deposit/history?page=1&limit
 #### Response:
 ```json
 {
-  "code": 0,
-  "message": "success",
-  "data": [
-    {
-      "txn_id": "THBDPXXXXXXXXXX",
-      "currency": "THB",
-      "amount": "10000.50",
-      "status": "complete",
-      "time": 1706745600
-    }
-  ],
-  "pagination": { "page": 1, "limit": 25 }
+  "code": "0",
+  "message": "Success",
+  "data": {
+    "page": 1,
+    "total_page": 1,
+    "total_item": 1,
+    "items": [
+      {
+        "txn_id": "THBDPXXXXXXXXXX",
+        "currency": "THB",
+        "amount": "10000.50",
+        "status": "complete",
+        "created_at": "2024-02-01T00:00:00Z"
+      }
+    ]
+  }
 }
 ```
 
@@ -758,10 +787,10 @@ N/A
 
 <br>
 
-### GET /api/v4/fiat/withdraw/history
+### GET /api/v4/fiat/withdraws
 
 #### Description:
-List fiat withdrawal transaction history. Only withdraw records within the last 90 days will be returned.
+List fiat withdrawal transaction history.
 
 
 #### Required Permission:
@@ -772,13 +801,18 @@ N/A
 | --- | ---- | -------- | ----------- |
 | page | int | false | Page (default = 1, min = 1) |
 | limit | int | false | Limit (default = 25, max = 100) |
+| status | string | false | Filter by withdrawal status: pending, complete, and rejected |
+| created_start | string | false | Start of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
+| created_end | string | false | End of creation time range (e.g. 2025-01-11T10:00:00.000Z) |
 
 
 #### Validation Rules:
 - `page` and `limit` must be provided together
+- `created_start` and `created_end` must be provided together
+- `created_start` and `created_end` must be RFC 3339 date-times (e.g. 2025-01-11T10:00:00.000Z)
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/withdraw/history?page=1&limit=25' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws?page=1&limit=25&status=complete' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
@@ -787,19 +821,23 @@ curl --location 'https://api.bitkub.com/api/v4/fiat/withdraw/history?page=1&limi
 #### Response:
 ```json
 {
-  "code": 0,
-  "message": "success",
-  "data": [
-    {
-      "txn_id": "THBDPXXXXXXXXXX",
-      "currency": "THB",
-      "amount": "5000.00",
-      "fee": "10.00",
-      "status": "complete",
-      "time": 1706745600
-    }
-  ],
-  "pagination": { "page": 1, "limit": 25 }
+  "code": "0",
+  "message": "Success",
+  "data": {
+    "page": 1,
+    "total_page": 1,
+    "total_item": 1,
+    "items": [
+      {
+        "txn_id": "THBWDXXXXXXXXXX",
+        "currency": "THB",
+        "amount": "5000.00",
+        "fee": "10.00",
+        "status": "complete",
+        "created_at": "2024-02-01T00:00:00Z"
+      }
+    ]
+  }
 }
 ```
 
@@ -814,7 +852,7 @@ N/A
 
 ### Fiat Operations
 
-### POST /api/v4/fiat/withdraw
+### POST /api/v4/fiat/withdraws
 
 #### Description:
 Submit a fiat withdrawal request to an approved bank account.
@@ -825,15 +863,16 @@ Submit a fiat withdrawal request to an approved bank account.
 
 | Key | Type | Required | Description |
 | --- | ---- | -------- | ----------- |
-| bank_account_no | string | true | Approved bank account number |
+| bank_account_no | string | true | Approved bank account number to withdraw to |
 | amount | double | true | Withdrawal amount (must be > 0) |
 
 
 #### Validation Rules:
-N/A
+- `bank_account_no` must be 1-20 characters
+- `amount` must be a finite number greater than 0, with at most 2 decimal places
 #### Example cURL:
 ```bash
-curl --location 'https://api.bitkub.com/api/v4/fiat/withdraw' \
+curl --location 'https://api.bitkub.com/api/v4/fiat/withdraws' \
 --header 'X-BTK-TIMESTAMP: 1699381086593' \
 --header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
 --header 'X-BTK-SIGN: {YOUR_SIGNATURE}' \
@@ -844,22 +883,98 @@ curl --location 'https://api.bitkub.com/api/v4/fiat/withdraw' \
 #### Response:
 ```json
 {
-  "code": 0,
-  "message": "success",
+  "code": "0",
+  "message": "Success",
   "data": {
-    "txn_id": "THBDPXXXXXXXXXX",
+    "txn_id": "THBWDXXXXXXXXXX",
     "bank_account_no": "******7890",
     "currency": "THB",
     "amount": "5000.00",
     "fee": "10.00",
     "receive": "4990.00",
-    "time": 1706745600
+    "created_at": "2024-02-01T00:00:00Z"
   }
 }
 ```
 
 #### Field Descriptions:
 N/A
+
+<br>
+
+---
+
+<br>
+
+## User Endpoints
+
+### GET /api/v4/user/limits
+
+#### Description:
+Check the calling user's daily deposit/withdraw limits and today's usage for crypto (in THB) and fiat (THB).
+
+
+#### Required Permission:
+N/A
+#### Query Params:
+N/A
+
+#### Validation Rules:
+N/A
+#### Example cURL:
+```bash
+curl --location 'https://api.bitkub.com/api/v4/user/limits' \
+--header 'X-BTK-TIMESTAMP: 1699381086593' \
+--header 'X-BTK-APIKEY: {YOUR_API_KEY}' \
+--header 'X-BTK-SIGN: {YOUR_SIGNATURE}'
+```
+
+#### Response:
+```json
+{
+  "code": "0",
+  "message": "success",
+  "data": {
+    "limits": {
+      "crypto": {
+        "withdraw": "200000.00"
+      },
+      "fiat": {
+        "deposit": "200000.00",
+        "withdraw": "200000.00"
+      }
+    },
+    "usage": {
+      "crypto": {
+        "deposit": "150000.00",
+        "withdraw": "0.00",
+        "withdraw_percentage": "0.00"
+      },
+      "fiat": {
+        "deposit": "200000.00",
+        "withdraw": "0.00",
+        "deposit_percentage": "100.00",
+        "withdraw_percentage": "0.00"
+      }
+    }
+  }
+}
+```
+
+#### Field Descriptions:
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| limits.crypto.withdraw | string | Daily crypto withdrawal limit, valued in THB |
+| limits.fiat.deposit | string | Daily fiat deposit limit (THB) |
+| limits.fiat.withdraw | string | Daily fiat withdrawal limit (THB) |
+| usage.crypto.deposit | string | Total crypto deposited today, valued in THB |
+| usage.crypto.withdraw | string | Total crypto withdrawn today, valued in THB |
+| usage.crypto.withdraw_percentage | string | Percentage of the daily crypto withdrawal limit used today |
+| usage.fiat.deposit | string | Total fiat deposited today (THB) |
+| usage.fiat.withdraw | string | Total fiat withdrawn today (THB) |
+| usage.fiat.deposit_percentage | string | Percentage of the daily fiat deposit limit used today |
+| usage.fiat.withdraw_percentage | string | Percentage of the daily fiat withdrawal limit used today |
 
 <br>
 
